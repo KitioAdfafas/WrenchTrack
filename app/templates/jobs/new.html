@@ -145,8 +145,10 @@
         }
     });
 
-    window.addEventListener("pageshow", () => {
-        checking = false;
+    window.addEventListener("pageshow", (event) => {
+        if (event.persisted) {
+            checking = false;
+        }
     });
 
     if (dupDialog.children.length) {
