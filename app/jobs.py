@@ -96,6 +96,25 @@ def read_amount(text):
     except ValueError:
         return None
 
+def move_job(job_id, from_status, to_status):
+    """Move a job only if it is still in from_status. Returns True if it moved."""
+    db = get_db()
+    cursor = db.execute(
+        "UPDATE jobs SET status = ?, status_changed_at = datetime('now') "
+        "WHERE id = ? AND status = ?",
+        (to_status, job_id, from_status),
+    )
+    if cursor.rowcount:
+        record_status(db, job_id, from_status, to_status)
+    db.commit()
+    return cursor.rowcount == 1
+
+def already_message(status):
+    """Tell the user where a job is when Move changed nothing."""
+    if status == LAST_STATUS:
+        return "This job is already picked up."
+    return f"This job is already in {status}."
+
 def is_local_path(target):
     """True only for an address on this site."""
     return (
@@ -301,18 +320,11 @@ def edit(job_id):
 def advance(job_id):
     job = get_job_or_404(job_id)
     following = next_status(job["status"])
+    # The status the button was showing. It differs after a double tap or on an old page.
+    shown = request.form.get("from_status", "")
 
-    if following is None:
-        flash("This job is already picked up.")
-    else:
-        db = get_db()
-        db.execute(
-            "UPDATE jobs SET status = ?, status_changed_at = datetime('now') "
-            "WHERE id = ?",
-            (following, job_id),
-        )
-        record_status(db, job_id, job["status"], following)
-        db.commit()
+    if following is None or shown != job["status"] or not move_job(job_id, shown, following):
+        flash(already_message(get_job_or_404(job_id)["status"]))
 
     target = request.form.get("next", "")
     if is_local_path(target):
