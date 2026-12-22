@@ -8,8 +8,9 @@ from . import auth, db, jobs, limits, photos, shop, status
 
 csrf = CSRFProtect()
 
-def create_app():
-    app = Flask(__name__, instance_relative_config=True)
+def create_app(instance_path=None):
+    """Build the app. Tests pass a temporary instance_path, normal use leaves it out."""
+    app = Flask(__name__, instance_path=instance_path, instance_relative_config=True)
 
     secret_key = os.environ.get("SECRET_KEY")
     if not secret_key:

@@ -48,6 +48,15 @@ Set `SHOP_TIMEZONE` in `.env` to choose the shop's time zone (defaults to `Europ
 
 Set `PHOTO_QUALITY` to choose the JPEG quality of the saved photos (defaults to `75`), and `PHOTO_MAX_SIDE` to choose the longest side in pixels (defaults to `2000`).
 
+## Tests
+
+```powershell
+pip install -r requirements-dev.txt
+pytest
+```
+
+The tests use a temporary database, never the real one. They are only needed for development, not on the server.
+
 ## Planned work
 
 See [TODO.md](TODO.md).
